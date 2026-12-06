@@ -1,0 +1,140 @@
+@extends('layouts.store')
+
+@section('title', $product->name)
+
+@section('content')
+@php
+    $images = $product->images;
+            $canBuy = $product->has_variants
+                ? $variants->contains(fn ($variant) => ($variant->stockItem?->available() ?? 0) > 0)
+                : (($product->defaultStockItem?->available() ?? 0) > 0);
+    $wa = preg_replace('/\D+/', '', (string) \App\Models\Setting::get('whatsapp_number', '5492915551234'));
+    $waText = rawurlencode('Hola, quiero consultar por '.$product->name);
+@endphp
+<div class="pdp">
+    <div class="pdp-gallery">
+        @if($images->isNotEmpty())
+            <img id="product-hero" src="{{ $images->first()->url() }}" alt="{{ $product->name }}">
+            @if($images->count() > 1)
+                <div class="pdp-thumbs">
+                    @foreach($images as $image)
+                        <button type="button" class="pdp-thumb" data-image="{{ $image->url() }}">
+                            <img src="{{ $image->url() }}" alt="">
+                        </button>
+                    @endforeach
+                </div>
+            @endif
+        @else
+            <img id="product-hero" src="{{ asset('images/brand/logo-header.png') }}" alt="{{ $product->name }}">
+        @endif
+    </div>
+    <div class="pdp-info">
+        <p class="product-tile-cat">{{ $product->category->name }}</p>
+        <h1>{{ $product->name }}</h1>
+        @if($product->short_description)
+            <p class="pdp-lead">{{ $product->short_description }}</p>
+        @endif
+
+        <div class="pdp-prices">
+            <p class="product-tile-price">{{ \App\Support\Money::ar($prices['transfer']) }} <span>Transferencia</span></p>
+            <p>Efectivo −10% {{ \App\Support\Money::ar($prices['cash']) }}</p>
+            <p>Precio con tarjeta {{ \App\Support\Money::ar($prices['list']) }}</p>
+            <p class="product-tile-installments">3 cuotas sin interés de {{ \App\Support\Money::ar(round($prices['list'] / 3, 2)) }}</p>
+        </div>
+
+        @if($product->description)
+            <p class="pdp-copy">{!! nl2br(e($product->description)) !!}</p>
+        @endif
+
+        <form method="post" action="{{ route('cart.add') }}" class="pdp-buy">
+            @csrf
+            <input type="hidden" name="product_id" value="{{ $product->id }}">
+            @if($product->has_variants)
+                <div class="pdp-label-row">
+                    <label for="variant-select">Talle y color</label>
+                </div>
+                <select name="variant_id" id="variant-select" required @disabled(! $canBuy)>
+                    <option value="">Elegí talle y color</option>
+                    @foreach($variants as $variant)
+                        @php $avail = $variant->stockItem?->available() ?? 0 @endphp
+                        <option value="{{ $variant->id }}" @disabled($avail < 1) @if($variant->images->first()) data-image="{{ $variant->images->first()->url() }}" @endif>
+                            {{ $variant->label() }} @if($avail < 1) (sin stock) @else ({{ $avail }} disp.) @endif
+                        </option>
+                    @endforeach
+                </select>
+            @else
+                @php $avail = $product->defaultStockItem?->available() ?? 0 @endphp
+                <p class="mb-2">Disponibles: {{ $avail }}</p>
+            @endif
+            @if(! $canBuy)
+                <p class="pdp-stock">Sin stock</p>
+            @endif
+            <div class="product-buy">
+                <label>
+                    Cantidad
+                    <input type="number" name="quantity" value="1" min="1" @disabled(! $canBuy)>
+                </label>
+                <button type="submit" class="btn-buy product-buy-btn" @disabled(! $canBuy)>Agregar al carrito</button>
+            </div>
+        </form>
+
+        <div class="pdp-ship" id="product-ship" data-url="{{ route('product.quote', $product->slug) }}">
+            <h2>Envío</h2>
+            <div class="pdp-ship-row">
+                <input id="product-postal" inputmode="numeric" maxlength="4" value="8000" aria-label="Código postal">
+                <button type="button" id="product-ship-btn">Calcular</button>
+            </div>
+            <p id="product-ship-result">Envío gratis en Bahía Blanca</p>
+        </div>
+
+        <a class="pdp-wa" href="https://wa.me/{{ $wa }}?text={{ $waText }}">Consultar por WhatsApp</a>
+
+        <div class="pdp-notes">
+            @if($product->material)<p><strong>Material:</strong> {!! nl2br(e($product->material)) !!}</p>@endif
+            @if($product->care_instructions)<p><strong>Cuidado:</strong> {!! nl2br(e($product->care_instructions)) !!}</p>@endif
+            @if($product->season)<p><strong>Temporada:</strong> {{ $product->season }}</p>@endif
+            @if($product->buyer_notes)<p>{{ $product->buyer_notes }}</p>@endif
+        </div>
+    </div>
+</div>
+@endsection
+
+@push('scripts')
+<script>
+(() => {
+    const hero = document.getElementById('product-hero');
+    document.querySelectorAll('.pdp-thumb').forEach((button) => {
+        button.addEventListener('click', () => {
+            if (hero && button.dataset.image) hero.src = button.dataset.image;
+        });
+    });
+    document.getElementById('variant-select')?.addEventListener('change', (event) => {
+        const image = event.target.selectedOptions[0]?.dataset.image;
+        if (image && hero) hero.src = image;
+    });
+
+    const box = document.getElementById('product-ship');
+    const input = document.getElementById('product-postal');
+    const result = document.getElementById('product-ship-result');
+    document.getElementById('product-ship-btn')?.addEventListener('click', async () => {
+        const body = { shipping_postal_code: input.value };
+        const variant = document.getElementById('variant-select');
+        const quantity = document.querySelector('.pdp-buy input[name="quantity"]');
+        if (variant?.value) body.variant_id = variant.value;
+        if (quantity?.value) body.quantity = quantity.value;
+        const response = await fetch(box.dataset.url, {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'Accept': 'application/json',
+                'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content,
+            },
+            body: JSON.stringify(body),
+        });
+        if (!response.ok) return;
+        const quote = await response.json();
+        result.textContent = quote.message || quote.label;
+    });
+})();
+</script>
+@endpush

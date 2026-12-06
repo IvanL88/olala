@@ -1,0 +1,51 @@
+.theme-christmas {
+    background-color: #f7fbfd;
+    background-image: radial-gradient(rgba(255, 255, 255, 0.85) 1px, transparent 1.4px);
+    background-size: 22px 22px;
+}
+
+.theme-christmas .olala-promo-bar {
+    background: linear-gradient(90deg, #1d4a38 0%, #8d2a34 48%, #1d4a38 100%);
+    color: #fff;
+}
+
+.theme-christmas .christmas-lights {
+    display: flex;
+    justify-content: center;
+    gap: 22px;
+    padding: 6px 0 2px;
+    pointer-events: none;
+}
+
+.theme-christmas .christmas-lights span {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: #c4a35a;
+    box-shadow: 0 8px 0 #1d4a38;
+    animation: christmas-twinkle 1.8s ease-in-out infinite alternate;
+}
+
+.theme-christmas .christmas-lights span:nth-child(3n) {
+    background: #f4d7d4;
+    box-shadow: 0 8px 0 #8d2a34;
+}
+
+.theme-christmas .site-header {
+    border-bottom: 3px solid #c4a35a;
+}
+
+.theme-christmas .olala-hero {
+    box-shadow: inset 0 0 0 3px rgba(196, 163, 90, 0.55);
+}
+
+@keyframes christmas-twinkle {
+    from { opacity: 0.45; }
+    to { opacity: 1; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .theme-christmas .christmas-lights span {
+        animation: none;
+    }
+}
