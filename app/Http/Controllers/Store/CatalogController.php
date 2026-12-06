@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Store;
 
 use App\Http\Controllers\Controller;
-use App\Models\Attribute;
+use App\Models\AttributeValue;
 use App\Models\Category;
 use App\Models\Product;
 use App\Support\Money;
@@ -178,11 +178,13 @@ class CatalogController extends Controller
 
     private function sizes(): array
     {
-        $attribute = Attribute::query()->where('slug', 'talle')->first();
+        $values = AttributeValue::query()
+            ->whereHas('attribute', fn (Builder $query) => $query->where('slug', 'talle'))
+            ->whereHas('variants', fn (Builder $query) => $query->where('is_active', true))
+            ->pluck('value')
+            ->all();
 
-        return $attribute
-            ? Sizes::sort($attribute->values()->pluck('value')->all())
-            : [];
+        return Sizes::sort($values);
     }
 
     private function sorts(): array

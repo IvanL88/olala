@@ -167,6 +167,7 @@ class ProductController extends Controller
             ->get()
             ->map(function (Product $product) {
                 $sizes = $product->variants
+                    ->where('is_active', true)
                     ->flatMap->attributeValues
                     ->filter(fn ($value) => $value->attribute?->slug === 'talle' && ! Sizes::isNumeric((string) $value->value))
                     ->pluck('value')

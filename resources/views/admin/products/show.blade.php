@@ -31,7 +31,7 @@
             <div class="card border-0 shadow-sm p-4 mt-3">
                 <h2 class="h6">Variantes</h2>
                 @php
-                    $letterSizes = $product->variants->flatMap->attributeValues
+                    $letterSizes = $product->variants->where('is_active', true)->flatMap->attributeValues
                         ->filter(fn ($value) => $value->attribute?->slug === 'talle' && ! \App\Support\Sizes::isNumeric((string) $value->value))
                         ->pluck('value')->unique();
                 @endphp
