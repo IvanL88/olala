@@ -52,8 +52,8 @@ class Product extends Model
     {
         return $this->hasMany(ProductImage::class)
             ->whereNull('product_variant_id')
-            ->orderByDesc('is_primary')
-            ->orderBy('sort_order');
+            ->orderBy('sort_order')
+            ->orderBy('id');
     }
 
     public function primaryImage(): HasOne

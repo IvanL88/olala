@@ -131,4 +131,59 @@ class AdminProductTest extends TestCase
         $this->actingAs($admin)->get('/admin/productos/'.$product->id)->assertOk();
         $this->actingAs($admin)->get('/admin/productos/'.$product->id.'/editar')->assertOk();
     }
+
+    public function test_dragging_photos_saves_the_order_and_the_store_follows_it(): void
+    {
+        Storage::fake('public');
+        $admin = User::factory()->create();
+        Role::findOrCreate('admin');
+        $admin->assignRole('admin');
+        $category = Category::query()->create(['name' => 'Ellas', 'slug' => 'ellas', 'sort_order' => 1]);
+
+        $this->actingAs($admin)->post('/admin/productos', [
+            'name' => 'Malla azul',
+            'category_id' => $category->id,
+            'sku' => 'AZUL-1',
+            'transfer_price' => 10000,
+            'list_price' => 12000,
+            'save_as' => 'published',
+            'simple_initial_qty' => 2,
+            'photos' => [
+                UploadedFile::fake()->image('primera.jpg'),
+                UploadedFile::fake()->image('segunda.jpg'),
+            ],
+        ])->assertRedirect();
+
+        $product = Product::query()->where('sku', 'AZUL-1')->firstOrFail();
+        $created = $product->images()->orderBy('id')->get();
+        $this->assertCount(2, $created);
+
+        $this->actingAs($admin)->put('/admin/productos/'.$product->id, [
+            'name' => 'Malla azul',
+            'category_id' => $category->id,
+            'sku' => 'AZUL-1',
+            'transfer_price' => 10000,
+            'list_price' => 12000,
+            'save_as' => 'published',
+            'image_order' => [
+                $created[1]->id => 0,
+                $created[0]->id => 1,
+            ],
+            'primary_image_id' => $created[1]->id,
+        ])->assertRedirect();
+
+        $ordered = $product->fresh()->images;
+        $this->assertSame($created[1]->id, $ordered[0]->id);
+        $this->assertTrue($ordered[0]->is_primary);
+        $this->assertSame(0, $ordered[0]->sort_order);
+        $this->assertSame($created[0]->id, $ordered[1]->id);
+        $this->assertFalse($ordered[1]->is_primary);
+        $this->assertSame(1, $ordered[1]->sort_order);
+
+        $html = $this->get('/producto/'.$product->slug)->assertOk()->getContent();
+        $this->assertLessThan(
+            strpos($html, $ordered[1]->path),
+            strpos($html, $ordered[0]->path),
+        );
+    }
 }

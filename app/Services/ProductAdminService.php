@@ -178,14 +178,28 @@ class ProductAdminService
             });
         }
 
+        $pairs = [];
         foreach ($input['image_order'] ?? [] as $id => $order) {
-            $product->images()->where('id', (int) $id)->update(['sort_order' => (int) $order]);
+            $pairs[] = ['id' => (int) $id, 'order' => (int) $order];
         }
-
-        $primaryId = isset($input['primary_image_id']) ? (int) $input['primary_image_id'] : 0;
-        if ($primaryId > 0 && $product->images()->where('id', $primaryId)->exists()) {
+        usort($pairs, fn (array $left, array $right): int => $left['order'] <=> $right['order'] ?: $left['id'] <=> $right['id']);
+        $ids = array_values(array_filter(
+            array_column($pairs, 'id'),
+            fn (int $id) => $product->images()->where('id', $id)->exists(),
+        ));
+        $primaryId = (int) ($input['primary_image_id'] ?? 0);
+        if ($primaryId > 0 && in_array($primaryId, $ids, true)) {
+            $ids = array_values(array_filter($ids, fn (int $id) => $id !== $primaryId));
+            array_unshift($ids, $primaryId);
+        }
+        if ($ids !== []) {
             $product->images()->update(['is_primary' => false]);
-            $product->images()->where('id', $primaryId)->update(['is_primary' => true]);
+            foreach ($ids as $index => $id) {
+                $product->images()->where('id', $id)->update([
+                    'sort_order' => $index,
+                    'is_primary' => $index === 0,
+                ]);
+            }
         }
 
         $sort = (int) $product->images()->max('sort_order');

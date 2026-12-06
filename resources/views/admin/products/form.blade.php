@@ -1,6 +1,15 @@
 @extends('layouts.admin')
 @section('title', $product ? 'Editar producto' : 'Nuevo producto')
 @section('content')
+<style>
+.photo-sorter { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 1rem; }
+.photo-card { width: 160px; padding: 0.5rem; border: 1px solid #dee2e6; border-radius: 12px; background: #fff; cursor: grab; }
+.photo-card img { width: 100%; height: 120px; object-fit: cover; border-radius: 8px; margin-bottom: 0.4rem; }
+.photo-card-badge { display: none; font-size: 0.75rem; font-weight: 700; color: #1c2430; background: #accee1; border-radius: 999px; padding: 0.1rem 0.45rem; }
+.photo-card.is-primary .photo-card-badge { display: inline-block; }
+.photo-card.is-primary .photo-make-primary { display: none; }
+.photo-card.is-dragging { opacity: 0.45; }
+</style>
 @php
     $featured = session()->hasOldInput() ? (bool) old('is_featured') : (bool) ($product->is_featured ?? false);
     $variantRows = old('variants');
@@ -118,28 +127,35 @@
         </div>
 
         <div class="tab-pane fade" id="tab-photos">
-            @if($product && $product->images->isNotEmpty())
-                <div class="row g-3 mb-3">
-                    @foreach($product->images as $image)
-                        <div class="col-6 col-md-3">
-                            <img src="{{ $image->thumbUrl() }}" alt="" class="img-fluid rounded mb-2" style="height:140px;object-fit:cover;width:100%">
-                            <div class="form-check">
-                                <input class="form-check-input" type="radio" name="primary_image_id" value="{{ $image->id }}" @checked(old('primary_image_id', $product->images->firstWhere('is_primary', true)?->id) == $image->id)>
-                                <label class="form-check-label">Principal</label>
-                            </div>
-                            <label class="form-label small mb-0">Orden</label>
-                            <input type="number" name="image_order[{{ $image->id }}]" value="{{ old('image_order.'.$image->id, $image->sort_order) }}" class="form-control form-control-sm mb-1">
-                            <div class="form-check">
+            @php
+                $photoImages = $product?->images ?? collect();
+                if (is_array(old('image_order'))) {
+                    $savedOrder = old('image_order');
+                    $photoImages = $photoImages->sortBy(fn ($image) => (int) ($savedOrder[$image->id] ?? $image->sort_order))->values();
+                }
+                $primaryId = (int) old('primary_image_id', $photoImages->firstWhere('is_primary', true)?->id ?? $photoImages->first()?->id ?? 0);
+            @endphp
+            @if($photoImages->isNotEmpty())
+                <p class="small text-muted">Arrastrá las fotos para ordenarlas. La primera es la principal de la tienda. Las fotos nuevas se agregan al final al guardar.</p>
+                <div id="photo-sorter" class="photo-sorter">
+                    @foreach($photoImages as $image)
+                        <article class="photo-card" draggable="true" data-id="{{ $image->id }}">
+                            <img src="{{ $image->thumbUrl() }}" alt="">
+                            <span class="photo-card-badge">Principal</span>
+                            <button type="button" class="btn btn-sm btn-outline-secondary photo-make-primary">Hacer principal</button>
+                            <label class="form-check small mb-0">
                                 <input class="form-check-input" type="checkbox" name="delete_images[]" value="{{ $image->id }}">
-                                <label class="form-check-label small">Eliminar</label>
-                            </div>
-                        </div>
+                                Eliminar
+                            </label>
+                            <input type="hidden" name="image_order[{{ $image->id }}]" value="{{ $loop->index }}">
+                        </article>
                     @endforeach
                 </div>
+                <input type="hidden" name="primary_image_id" id="primary-image-id" value="{{ $primaryId }}">
             @endif
             <label class="form-label">Agregar fotos</label>
             <input id="photos" type="file" name="photos[]" class="form-control" accept="image/jpeg,image/png,image/webp" multiple>
-            <div class="form-text">JPG, PNG o WebP. Hasta 4 MB por foto. La primera foto nueva queda como principal si el producto no tiene otra.</div>
+            <div class="form-text">JPG, PNG o WebP. Hasta 4 MB por foto. Si el producto no tiene fotos, la primera nueva queda como principal.</div>
             @error('photos')<div class="text-danger small">{{ $message }}</div>@enderror
             <div id="photo-preview" class="d-flex gap-2 flex-wrap mt-3"></div>
         </div>
@@ -284,6 +300,59 @@ const paintCash = () => {
 };
 transferInput.addEventListener('input', paintCash);
 paintCash();
+
+(() => {
+    const list = document.getElementById('photo-sorter');
+    const primary = document.getElementById('primary-image-id');
+    if (!list || !primary) return;
+    let dragging = null;
+    const paint = () => {
+        const cards = [...list.querySelectorAll('.photo-card')];
+        cards.forEach((card, index) => {
+            card.querySelector('[name^="image_order"]').value = String(index);
+            card.classList.toggle('is-primary', index === 0);
+        });
+        primary.value = cards[0]?.dataset.id || '';
+    };
+    list.addEventListener('dragstart', (event) => {
+        dragging = event.target.closest('.photo-card');
+        if (!dragging || event.target.closest('button, label, input')) {
+            event.preventDefault();
+            dragging = null;
+            return;
+        }
+        dragging.classList.add('is-dragging');
+        event.dataTransfer.effectAllowed = 'move';
+        event.dataTransfer.setData('text/plain', dragging.dataset.id);
+    });
+    list.addEventListener('dragover', (event) => {
+        event.preventDefault();
+        const over = event.target.closest('.photo-card');
+        if (!dragging || !over || over === dragging) return;
+        const box = over.getBoundingClientRect();
+        const dx = Math.abs(event.clientX - (box.left + box.width / 2));
+        const dy = Math.abs(event.clientY - (box.top + box.height / 2));
+        const after = dy > dx
+            ? event.clientY > box.top + box.height / 2
+            : event.clientX > box.left + box.width / 2;
+        list.insertBefore(dragging, after ? over.nextSibling : over);
+        paint();
+    });
+    list.addEventListener('drop', (event) => event.preventDefault());
+    list.addEventListener('dragend', () => {
+        dragging?.classList.remove('is-dragging');
+        dragging = null;
+        paint();
+    });
+    list.addEventListener('click', (event) => {
+        const button = event.target.closest('.photo-make-primary');
+        if (!button) return;
+        const card = button.closest('.photo-card');
+        list.prepend(card);
+        paint();
+    });
+    paint();
+})();
 
 document.getElementById('photos')?.addEventListener('change', (event) => {
     const box = document.getElementById('photo-preview');

@@ -9,7 +9,7 @@
             <input name="q" value="{{ $term }}" class="form-control" placeholder="Nombre, descripción, categoría o talle" autofocus>
         </div>
         <div class="col-md-4">
-            <button class="btn w-100" style="background: var(--olala-coral-btn); color:#fff; font-weight:700">Buscar</button>
+            <button class="btn w-100" style="background: var(--olala-accent); color: var(--olala-ink); font-weight:700">Buscar</button>
         </div>
     </form>
     @if(mb_strlen($term) < 2)
