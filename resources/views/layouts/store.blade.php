@@ -17,7 +17,7 @@
         <div class="container">
             <div class="site-header-bar">
                 <a href="{{ route('home') }}" class="custom-logo-link brand">
-                    <img src="{{ asset('images/brand/logo-primary.png') }}" alt="Olala">
+                    <img src="{{ asset('images/brand/logo-primary.png') }}?v=2" alt="Olala">
                 </a>
                 <form action="{{ route('catalog.index') }}" method="get" class="site-search position-relative" role="search">
                     <input id="site-search" name="q" value="{{ request('q') }}" class="form-control form-control-sm" placeholder="Buscar mallas, talles, categorías" autocomplete="off" aria-label="Buscar">
