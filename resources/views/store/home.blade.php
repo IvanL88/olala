@@ -75,7 +75,7 @@
                     if (! $isPlaceholder) {
                         $tile = str_starts_with($stored, 'http') ? $stored : asset($stored);
                     } else {
-                        $tile = asset('images/lookbook/'.($lookbook[$category->slug] ?? 'ofertas.jpg'));
+                        $tile = asset('images/lookbook/'.($lookbook[$category->slug] ?? 'ofertas.jpg')).'?v=2';
                     }
                 @endphp
                 <a class="collection-tile" href="{{ route('category.show', $category->slug) }}" style="background-image: url('{{ $tile }}')">

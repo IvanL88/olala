@@ -11,7 +11,7 @@ class PricingService
 {
     public function cashDiscountPercent(): float
     {
-        return (float) Setting::get('cash_discount_percent', '10');
+        return (float) Setting::get('cash_discount_percent', '0');
     }
 
     public function transferPrice(Product $product, ?ProductVariant $variant = null): float

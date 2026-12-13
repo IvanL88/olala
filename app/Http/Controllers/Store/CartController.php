@@ -8,6 +8,7 @@ use App\Models\Product;
 use App\Models\ProductVariant;
 use App\Services\CartService;
 use App\Services\CouponService;
+use App\Services\PricingService;
 use App\Services\ShippingService;
 use Illuminate\Http\Request;
 
@@ -87,7 +88,7 @@ class CartController extends Controller
         ]);
         $modality = PaymentModality::from($data['payment_modality']);
         $cart->setModality($modality);
-        if ($modality === PaymentModality::Cash && $cart->couponCode()) {
+        if ($modality === PaymentModality::Cash && $cart->couponCode() && app(PricingService::class)->cashDiscountPercent() > 0) {
             $cart->setCoupon(null);
 
             return redirect()->route('cart.index')->with('error', 'El cupón no se combina con el 10% de efectivo. Lo sacamos del carrito.');

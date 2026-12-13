@@ -36,8 +36,7 @@
         @endif
 
         <div class="pdp-prices">
-            <p class="product-tile-price">{{ \App\Support\Money::ar($prices['transfer']) }} <span>Transferencia</span></p>
-            <p>Efectivo −10% {{ \App\Support\Money::ar($prices['cash']) }}</p>
+            <p class="product-tile-price">{{ \App\Support\Money::ar($prices['transfer']) }} <span>Efectivo/Transferencia −10%</span></p>
             <p>Precio con tarjeta {{ \App\Support\Money::ar($prices['list']) }}</p>
             <p class="product-tile-installments">3 cuotas sin interés de {{ \App\Support\Money::ar(round($prices['list'] / 3, 2)) }}</p>
         </div>

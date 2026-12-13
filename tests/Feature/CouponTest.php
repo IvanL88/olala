@@ -9,6 +9,7 @@ use App\Models\Category;
 use App\Models\Coupon;
 use App\Models\Product;
 use App\Models\StockItem;
+use App\Models\Setting;
 use App\Services\CartService;
 use App\Services\CouponService;
 use App\Services\OrderService;
@@ -54,7 +55,13 @@ class CouponTest extends TestCase
         $this->assertSame('Ese cupón está desactivado.', $coupons->quote('NAVIDAD10', PaymentModality::Transfer, 10000)['error']);
         $coupon->update(['is_active' => true]);
 
+        Setting::set('cash_discount_percent', '0');
+        $allowed = $coupons->quote('NAVIDAD10', PaymentModality::Cash, 10000);
+        $this->assertNull($allowed['error']);
+        $this->assertEquals(1000, $allowed['discount']);
+        Setting::set('cash_discount_percent', '10');
         $this->assertSame('El cupón no se combina con el 10% de efectivo.', $coupons->quote('NAVIDAD10', PaymentModality::Cash, 10000)['error']);
+        Setting::set('cash_discount_percent', '0');
 
         $cart = app(CartService::class);
         $cart->add($product->id, null, 1);

@@ -12,7 +12,7 @@
     @vite(['resources/css/olala.css', 'resources/css/app.css'])
 </head>
 <body>
-    <div class="olala-promo-bar">{{ $promoText ?? \App\Models\Setting::get('promo_bar_text', 'Efectivo −10% | Transferencia (precio actual) | 3 cuotas sin interés | Envío gratis en Bahía Blanca') }}</div>
+    <div class="olala-promo-bar">{{ $promoText ?? \App\Models\Setting::get('promo_bar_text', 'Efectivo/Transferencia −10% | 3 cuotas sin interés | Envío gratis en Bahía Blanca') }}</div>
     <header class="site-header">
         <div class="container">
             <div class="site-header-bar">
@@ -76,8 +76,7 @@
             </div>
             <div>
                 <h2>Compra</h2>
-                <p>Efectivo −10% sobre transferencia.</p>
-                <p>Transferencia, el precio actual.</p>
+                <p>Efectivo y transferencia, el mismo precio: −10%.</p>
                 <p>3 cuotas sin interés en el precio con tarjeta.</p>
                 <p>Envío gratis en Bahía Blanca (CP 8000). Resto del país: a consultar.</p>
             </div>

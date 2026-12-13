@@ -9,7 +9,7 @@
             <button class="btn btn-outline-secondary">Aplicar</button>
         </div>
     </form>
-    <p class="small text-muted mb-0 mt-2">El descuento es sobre los productos y no se combina con el 10% de efectivo.</p>
+    <p class="small text-muted mb-0 mt-2">El descuento es sobre los productos.</p>
     @if($couponCode && ($couponQuote['error'] ?? null))
         <p class="text-danger small mb-0 mt-2">{{ $couponQuote['error'] }}</p>
     @endif

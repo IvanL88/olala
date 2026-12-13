@@ -14,7 +14,7 @@ class StorefrontUpgradeSeeder extends Seeder
     {
         Setting::set(
             'promo_bar_text',
-            'Efectivo −10% | Transferencia (precio actual) | 3 cuotas sin interés | Envío gratis en Bahía Blanca',
+            'Efectivo/Transferencia −10% | 3 cuotas sin interés | Envío gratis en Bahía Blanca',
         );
 
         $photos = collect(range(1, 6))

@@ -13,8 +13,8 @@
         <div class="product-tile-body">
             <p class="product-tile-cat">{{ $product->category->name ?? '' }}</p>
             <h2>{{ $product->name }}</h2>
-            <p class="product-tile-price">{{ \App\Support\Money::ar($prices['transfer']) }} <span>Transferencia</span></p>
-            <p class="product-tile-alt">Efectivo {{ \App\Support\Money::ar($prices['cash']) }} · Precio con tarjeta {{ \App\Support\Money::ar($prices['list']) }}</p>
+            <p class="product-tile-price">{{ \App\Support\Money::ar($prices['transfer']) }} <span>Efectivo/Transferencia −10%</span></p>
+            <p class="product-tile-alt">Precio con tarjeta {{ \App\Support\Money::ar($prices['list']) }}</p>
             <p class="product-tile-installments">3 cuotas sin interés de {{ \App\Support\Money::ar(round($prices['list'] / 3, 2)) }}</p>
         </div>
     </a>

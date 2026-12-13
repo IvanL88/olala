@@ -12,7 +12,7 @@ enum PaymentModality: string
     {
         return match ($this) {
             self::Transfer => 'Transferencia',
-            self::Cash => 'Efectivo (-10%)',
+            self::Cash => 'Efectivo',
             self::List => '3 cuotas (precio con tarjeta)',
         };
     }

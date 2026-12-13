@@ -11,6 +11,8 @@ use Illuminate\Support\Facades\DB;
 
 class CouponService
 {
+    public function __construct(private PricingService $pricing) {}
+
     public function normalize(?string $code): string
     {
         return strtoupper(trim((string) $code));
@@ -28,7 +30,7 @@ class CouponService
 
     public function rejectionReason(?Coupon $coupon, PaymentModality $modality): ?string
     {
-        if ($modality === PaymentModality::Cash) {
+        if ($modality === PaymentModality::Cash && $this->pricing->cashDiscountPercent() > 0) {
             return 'El cupón no se combina con el 10% de efectivo.';
         }
         if (! $coupon) {

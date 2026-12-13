@@ -173,7 +173,7 @@
                     @error('list_price')<div class="text-danger small">{{ $message }}</div>@enderror
                 </div>
                 <div class="col-md-4">
-                    <label class="form-label">Efectivo ({{ rtrim(rtrim(number_format($cashPercent, 2, ',', ''), '0'), ',') }}% menos)</label>
+                    <label class="form-label">Efectivo @if($cashPercent > 0)({{ rtrim(rtrim(number_format($cashPercent, 2, ',', ''), '0'), ',') }}% menos)@else(igual que transferencia)@endif</label>
                     <input id="cash-preview" class="form-control" value="" readonly>
                 </div>
             </div>
