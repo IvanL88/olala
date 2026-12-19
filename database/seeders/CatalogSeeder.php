@@ -18,47 +18,17 @@ class CatalogSeeder extends Seeder
 {
     public function run(): void
     {
-        $ellas = Category::query()->create([
-            'name' => 'Ellas',
-            'slug' => 'ellas',
-            'kind' => 'primary',
-            'description' => 'Mallas para nenas',
-            'image_path' => 'images/categories/ellas.png',
-            'sort_order' => 1,
-        ]);
+        $this->call(BaseCatalogSeeder::class);
 
-        $ellos = Category::query()->create([
-            'name' => 'Ellos',
-            'slug' => 'ellos',
-            'kind' => 'primary',
-            'description' => 'Mallas para nenes',
-            'image_path' => 'images/categories/ellos.png',
-            'sort_order' => 2,
-        ]);
+        $ellas = Category::query()->where('slug', 'ellas')->firstOrFail();
+        $ellos = Category::query()->where('slug', 'ellos')->firstOrFail();
 
-        Category::query()->create([
-            'name' => 'Ofertas',
-            'slug' => 'ofertas',
-            'kind' => 'featured',
-            'description' => 'Productos destacados',
-            'sort_order' => 3,
-        ]);
-
-        $talle = Attribute::query()->create(['name' => 'Talle', 'slug' => 'talle']);
-        $talles = collect(['2', '4', '6', '8', '10', '12', '14'])->map(fn ($v, $i) => AttributeValue::query()->create([
-            'attribute_id' => $talle->id,
-            'value' => $v,
-            'slug' => Str::slug($v),
-            'sort_order' => $i,
-        ]));
-
-        $color = Attribute::query()->create(['name' => 'Color', 'slug' => 'color']);
-        $colores = collect(['Negro', 'Blanco', 'Beige'])->map(fn ($v, $i) => AttributeValue::query()->create([
-            'attribute_id' => $color->id,
-            'value' => $v,
-            'slug' => Str::slug($v),
-            'sort_order' => $i,
-        ]));
+        $values = fn (string $slug) => AttributeValue::query()
+            ->whereBelongsTo(Attribute::query()->where('slug', $slug)->firstOrFail())
+            ->orderBy('sort_order')
+            ->get();
+        $talles = $values('talle');
+        $colores = $values('color');
 
         $catalog = [
             [$ellas, 'Remera crop olas', 18500, 22200, true, true, true, 'mint'],

@@ -27,7 +27,7 @@ class OrderDemoSeeder extends Seeder
         ]);
 
         $variantProduct = Product::query()->where('slug', 'remera-crop-olas')->first();
-        $variant = ProductVariant::query()->where('product_id', $variantProduct->id)->whereHas('attributeValues', fn ($q) => $q->where('slug', 'm'))->first();
+        $variant = ProductVariant::query()->where('product_id', $variantProduct->id)->whereHas('attributeValues', fn ($q) => $q->where('slug', '6'))->first();
         $stockPending = StockItem::query()->where('product_variant_id', $variant->id)->first();
 
         $pending = $this->createOrder($customer, 'OL-DEMO-0001', OrderStatus::PendingPayment, PaymentModality::Transfer, 18500, 0);
@@ -36,7 +36,7 @@ class OrderDemoSeeder extends Seeder
             'product_id' => $variantProduct->id,
             'product_variant_id' => $variant->id,
             'product_name' => $variantProduct->name,
-            'variant_label' => 'M',
+            'variant_label' => $variant->label(),
             'quantity' => 1,
             'payment_modality' => PaymentModality::Transfer,
             'unit_transfer_price' => 18500,
