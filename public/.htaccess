@@ -5,8 +5,11 @@
 
     RewriteEngine On
 
-    # WAMP: app served from http://localhost/olala/public/ (remove when docroot points to /public)
-    RewriteBase /olala/public/
+    # Force HTTPS (skips local development hosts)
+    RewriteCond %{HTTP_HOST} !^(localhost|127\.0\.0\.1)(:\d+)?$ [NC]
+    RewriteCond %{HTTPS} off
+    RewriteCond %{HTTP:X-Forwarded-Proto} !https
+    RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
 
     # Handle Authorization Header
     RewriteCond %{HTTP:Authorization} .

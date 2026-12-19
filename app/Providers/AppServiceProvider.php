@@ -26,5 +26,9 @@ class AppServiceProvider extends ServiceProvider
         if (! $this->app->runningUnitTests() && ($root = config('app.url'))) {
             URL::forceRootUrl($root);
         }
+
+        if ($this->app->environment('production')) {
+            URL::forceScheme('https');
+        }
     }
 }
