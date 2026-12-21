@@ -16,12 +16,13 @@ git reset --hard "origin/$BRANCH"
 echo "==> Instalando dependencias de Composer..."
 composer install --no-dev --optimize-autoloader --no-interaction
 
-if command -v npm >/dev/null 2>&1; then
+NODE_MAJOR=$(node -v 2>/dev/null | sed -E 's/^v([0-9]+).*/\1/' || true)
+if command -v npm >/dev/null 2>&1 && [ "${NODE_MAJOR:-0}" -ge 20 ]; then
     echo "==> Compilando assets con Vite..."
     npm ci --no-audit --no-fund
     npm run build
 else
-    echo "==> Aviso: npm no está instalado en el servidor, se omite la compilación de assets."
+    echo "==> Node 20+ no disponible: se usan los assets compilados de public/build (correr npm run build antes de pushear)."
 fi
 
 echo "==> Corriendo migraciones de base de datos..."

@@ -1,0 +1,26 @@
+{
+  "resources/css/app.css": {
+    "file": "assets/app-BGRjGnoR.css",
+    "src": "resources/css/app.css",
+    "isEntry": true,
+    "name": "app",
+    "names": [
+      "app.css"
+    ]
+  },
+  "resources/css/olala.css": {
+    "file": "assets/olala-D1Yavk9M.css",
+    "src": "resources/css/olala.css",
+    "isEntry": true,
+    "name": "olala",
+    "names": [
+      "olala.css"
+    ]
+  },
+  "resources/js/app.js": {
+    "file": "assets/app-Bwn9szyo.js",
+    "name": "app",
+    "src": "resources/js/app.js",
+    "isEntry": true
+  }
+}
