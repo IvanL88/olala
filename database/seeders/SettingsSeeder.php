@@ -10,7 +10,7 @@ class SettingsSeeder extends Seeder
     public function run(): void
     {
         $defaults = [
-            'promo_bar_text' => 'Efectivo/Transferencia −10% | 3 cuotas sin interés | Envío gratis en Bahía Blanca',
+            'promo_bar_text' => 'Efectivo/Transferencia −10% | 3 cuotas sin interés | Bahía Blanca',
             'whatsapp_number' => '5492915551234',
             'admin_email' => 'admin@olala.test',
             'shipping_cost' => '4500',

@@ -14,7 +14,7 @@ class StorefrontUpgradeSeeder extends Seeder
     {
         Setting::set(
             'promo_bar_text',
-            'Efectivo/Transferencia −10% | 3 cuotas sin interés | Envío gratis en Bahía Blanca',
+            'Efectivo/Transferencia −10% | 3 cuotas sin interés | Bahía Blanca',
         );
 
         $photos = collect(range(1, 6))
@@ -42,7 +42,7 @@ class StorefrontUpgradeSeeder extends Seeder
         $slides = [
             ['Mallas para nenas y nenes', 'slides/hero-1.jpg', '/categoria/ellas', 1],
             ['3 cuotas sin interés', 'slides/hero-2.jpg', '/categoria/ofertas', 2],
-            ['Envío gratis en Bahía Blanca', 'slides/hero-3.jpg', '/categoria/ellos', 3],
+            ['Desde Bahía Blanca', 'slides/hero-3.jpg', '/categoria/ellos', 3],
         ];
         foreach ($slides as [$title, $path, $link, $sort]) {
             if (! Storage::disk('public')->exists($path)) {

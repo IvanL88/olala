@@ -80,15 +80,16 @@ class StorefrontUpgradeTest extends TestCase
             ->assertJsonFragment(['name' => 'Malla pileta']);
     }
 
-    public function test_bahia_blanca_postal_code_is_free_without_calling_correo(): void
+    public function test_bahia_blanca_postal_code_is_to_coordinate_without_calling_correo(): void
     {
         Http::preventStrayRequests();
 
         $quote = app(ShippingService::class)->quote('B8000ABC', []);
 
         $this->assertSame(0.0, $quote['cost']);
-        $this->assertSame('free', $quote['status']);
-        $this->assertSame('Envío gratis en Bahía Blanca', $quote['message']);
+        $this->assertSame('local', $quote['status']);
+        $this->assertSame('A coordinar', $quote['label']);
+        $this->assertSame('Envío a coordinar.', $quote['message']);
     }
 
     public function test_other_postal_codes_stay_unquoted_until_credentials_exist(): void

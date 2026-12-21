@@ -39,7 +39,7 @@ class ShippingService
 
     public function labelForCity(string $city): string
     {
-        return $this->isFreeShipping($city) ? 'Gratis' : 'A consultar';
+        return 'A coordinar';
     }
 
     public function normalizePostalCode(?string $postalCode): string
@@ -53,11 +53,7 @@ class ShippingService
             return Money::ar((float) $order->shipping_cost);
         }
 
-        if ($this->normalizePostalCode($order->shipping_postal_code) === (string) config('correo.free_postal_code', '8000')) {
-            return 'Gratis';
-        }
-
-        return 'A consultar';
+        return 'A coordinar';
     }
 
     /**
@@ -74,10 +70,10 @@ class ShippingService
             return $this->result(0, 'A consultar', 'El código postal no es válido.', 'invalid');
         }
         if ($cp === (string) config('correo.free_postal_code', '8000')) {
-            return $this->result(0, 'Gratis', 'Envío gratis en Bahía Blanca', 'free');
+            return $this->result(0, 'A coordinar', 'Envío a coordinar.', 'local');
         }
         if (! $this->correo->enabled()) {
-            return $this->result(0, 'A consultar', 'Envío gratis en Bahía Blanca. Resto: a consultar.', 'consult');
+            return $this->result(0, 'A coordinar', 'Envío a coordinar.', 'consult');
         }
 
         $package = $this->packageForLines($lines);

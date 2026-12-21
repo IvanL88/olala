@@ -19,6 +19,7 @@
                 <div class="col-md-2"><label class="form-label">CP</label><input id="shipping-postal-code" name="shipping_postal_code" class="form-control" inputmode="numeric" maxlength="4" value="{{ old('shipping_postal_code', '8000') }}" required></div>
             </div>
             <p id="shipping-message" class="small text-muted mt-3 mb-0">{{ $shippingQuote['message'] }}</p>
+            <p class="small text-muted mt-1 mb-0">El método de envío y su costo se coordinan con vos después de confirmar el pedido.</p>
             @error('shipping_postal_code')<div class="text-danger small mt-1">{{ $message }}</div>@enderror
             <button type="submit" class="btn-buy btn-buy--block">Confirmar pedido</button>
         </form>

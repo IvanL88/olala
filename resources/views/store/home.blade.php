@@ -107,12 +107,12 @@
             <p>En el precio con tarjeta.</p>
         </article>
         <article>
-            <h3>Envío gratis en Bahía Blanca</h3>
-            <p>Con código postal 8000.</p>
+            <h3>Estamos en Bahía Blanca</h3>
+            <p>Tienda local, atención personalizada.</p>
         </article>
         <article>
             <h3>Envíos a todo el país</h3>
-            <p>Fuera de Bahía Blanca, el costo queda a consultar.</p>
+            <p>Método y costo a coordinar.</p>
         </article>
         <article>
             <h3>WhatsApp</h3>

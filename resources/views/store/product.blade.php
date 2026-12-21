@@ -83,7 +83,7 @@
                 <input id="product-postal" inputmode="numeric" maxlength="4" value="8000" aria-label="Código postal">
                 <button type="button" id="product-ship-btn">Calcular</button>
             </div>
-            <p id="product-ship-result">Envío gratis en Bahía Blanca</p>
+            <p id="product-ship-result">Envío a coordinar.</p>
         </div>
 
         <a class="pdp-wa" href="https://wa.me/{{ $wa }}?text={{ $waText }}">Consultar por WhatsApp</a>

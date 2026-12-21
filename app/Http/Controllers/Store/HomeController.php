@@ -22,7 +22,7 @@ class HomeController extends Controller
             'featured' => $featured,
             'news' => $news,
             'slides' => $slides,
-            'promoText' => Setting::get('promo_bar_text', 'Efectivo/Transferencia −10% | 3 cuotas sin interés | Envío gratis en Bahía Blanca'),
+            'promoText' => Setting::get('promo_bar_text', 'Efectivo/Transferencia −10% | 3 cuotas sin interés | Bahía Blanca'),
             'whatsapp' => Setting::get('whatsapp_number', '5492915551234'),
         ]);
     }
