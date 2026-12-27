@@ -10,6 +10,14 @@
                 : (($product->defaultStockItem?->available() ?? 0) > 0);
     $wa = preg_replace('/\D+/', '', (string) \App\Models\Setting::get('whatsapp_number', '5492915551234'));
     $waText = rawurlencode('Hola, quiero consultar por '.$product->name);
+    $sizeValue = fn ($variant) => $variant->attributeValues->first(fn ($v) => $v->attribute?->slug === 'talle')?->value;
+    $extraValue = fn ($variant) => $variant->attributeValues
+        ->filter(fn ($v) => $v->attribute?->slug !== 'talle')
+        ->map->value
+        ->join(' / ');
+    $variantExtras = $variants->map($extraValue)->filter(fn ($v) => $v !== '')->unique()->values();
+    $fixedVariantExtra = $variantExtras->count() === 1 ? $variantExtras->first() : null;
+    $sizeCounts = $variants->groupBy($sizeValue)->map->count();
 @endphp
 <div class="pdp">
     <div class="pdp-gallery">
@@ -34,6 +42,9 @@
         @if($product->short_description)
             <p class="pdp-lead">{{ $product->short_description }}</p>
         @endif
+        @if($product->has_variants && $fixedVariantExtra)
+            <p class="pdp-variant-fixed">{{ $fixedVariantExtra }}</p>
+        @endif
 
         <div class="pdp-prices">
             <p class="product-tile-price">{{ \App\Support\Money::ar($prices['transfer']) }} <span>Efectivo/Transferencia −10%</span></p>
@@ -45,19 +56,48 @@
             <p class="pdp-copy">{!! nl2br(e($product->description)) !!}</p>
         @endif
 
+        @if($product->size_chart_image || $product->size_chart)
+            <section class="pdp-size-guide" id="product-size-guide" aria-labelledby="product-size-guide-title">
+                <div class="pdp-size-guide-heading">
+                    <h2 id="product-size-guide-title">Guía de talles</h2>
+                    @if($product->size_chart_image)
+                        <a href="{{ $product->sizeChartImageUrl() }}" target="_blank" rel="noopener" class="pdp-size-guide-open">Ampliar imagen</a>
+                    @endif
+                </div>
+                @if($product->size_chart_image)
+                    <a href="{{ $product->sizeChartImageUrl() }}" target="_blank" rel="noopener" class="pdp-size-guide-open pdp-size-guide-image" aria-label="Ampliar guía de talles de {{ $product->name }}">
+                        <img src="{{ $product->sizeChartImageUrl() }}" alt="Guía de talles de {{ $product->name }}" loading="lazy">
+                    </a>
+                @endif
+                @if($product->size_chart)
+                    <p class="pdp-size-guide-text">{!! nl2br(e($product->size_chart)) !!}</p>
+                @endif
+            </section>
+        @endif
+
         <form method="post" action="{{ route('cart.add') }}" class="pdp-buy">
             @csrf
             <input type="hidden" name="product_id" value="{{ $product->id }}">
             @if($product->has_variants)
                 <div class="pdp-label-row">
-                    <label for="variant-select">Talle y color</label>
+                    <label for="variant-select">Talle</label>
                 </div>
                 <select name="variant_id" id="variant-select" required @disabled(! $canBuy)>
-                    <option value="">Elegí talle y color</option>
+                    <option value="">Elegí talle</option>
                     @foreach($variants as $variant)
-                        @php $avail = $variant->stockItem?->available() ?? 0 @endphp
+                        @php
+                            $avail = $variant->stockItem?->available() ?? 0;
+                            $size = $sizeValue($variant);
+                            $optionLabel = $size ?: $variant->label();
+                            if ($size && ($sizeCounts[$size] ?? 0) > 1) {
+                                $extra = $extraValue($variant);
+                                if ($extra !== '') {
+                                    $optionLabel .= ' · '.$extra;
+                                }
+                            }
+                        @endphp
                         <option value="{{ $variant->id }}" @disabled($avail < 1) @if($variant->images->first()) data-image="{{ $variant->images->first()->url() }}" @endif>
-                            {{ $variant->label() }} @if($avail < 1) (sin stock) @else ({{ $avail }} disp.) @endif
+                            {{ $optionLabel }} @if($avail < 1) (sin stock) @else ({{ $avail }} disp.) @endif
                         </option>
                     @endforeach
                 </select>
@@ -97,26 +137,8 @@
     </div>
 </div>
 
-@if($product->size_chart_image || $product->size_chart)
-    <section class="pdp-size-guide" id="product-size-guide" aria-labelledby="product-size-guide-title">
-        <div class="pdp-size-guide-heading">
-            <h2 id="product-size-guide-title">Guía de talles</h2>
-            @if($product->size_chart_image)
-                <a href="{{ $product->sizeChartImageUrl() }}" target="_blank" rel="noopener" class="pdp-size-guide-open">Ampliar imagen</a>
-            @endif
-        </div>
-        @if($product->size_chart_image)
-            <a href="{{ $product->sizeChartImageUrl() }}" target="_blank" rel="noopener" class="pdp-size-guide-open pdp-size-guide-image" aria-label="Ampliar guía de talles de {{ $product->name }}">
-                <img src="{{ $product->sizeChartImageUrl() }}" alt="Guía de talles de {{ $product->name }}" loading="lazy">
-            </a>
-        @endif
-        @if($product->size_chart)
-            <p class="pdp-size-guide-text">{!! nl2br(e($product->size_chart)) !!}</p>
-        @endif
-    </section>
-
-    @if($product->size_chart_image)
-        <dialog class="pdp-size-dialog" id="size-guide-dialog" aria-label="Guía de talles de {{ $product->name }}">
+@if($product->size_chart_image)
+    <dialog class="pdp-size-dialog" id="size-guide-dialog" aria-label="Guía de talles de {{ $product->name }}">
             <div class="pdp-size-dialog-toolbar">
                 <strong>Guía de talles</strong>
                 <div>
@@ -128,7 +150,6 @@
                 <img src="{{ $product->sizeChartImageUrl() }}" alt="Guía de talles de {{ $product->name }}" loading="lazy">
             </div>
         </dialog>
-    @endif
 @endif
 @endsection
 

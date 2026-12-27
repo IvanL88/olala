@@ -500,38 +500,39 @@ body.nav-open { overflow: hidden; }
 .pdp-size-guide {
   width: 100%;
   min-width: 0;
-  margin: 3rem 0 1rem;
-  padding-top: 2rem;
-  border-top: 1px solid var(--olala-line);
+  margin: 0.5rem 0 1.5rem;
 }
 .pdp-size-guide-heading {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
+  align-items: baseline;
   justify-content: space-between;
-  gap: 0.75rem;
-  margin-bottom: 1rem;
+  gap: 0.5rem 0.75rem;
+  margin-bottom: 0.6rem;
 }
-.pdp-size-guide-heading h2 { margin: 0; font-size: 1.8rem; }
-.pdp-size-guide-heading a { color: var(--olala-link); font-weight: 600; }
+.pdp-size-guide-heading h2 { margin: 0; font-size: 1.3rem; }
+.pdp-size-guide-heading a { color: var(--olala-link); font-weight: 600; font-size: 0.9rem; }
 .pdp-size-guide-image {
-  display: block;
+  display: flex;
+  justify-content: center;
   width: 100%;
   background: #fff;
   border: 1px solid var(--olala-line);
-  border-radius: 16px;
+  border-radius: 14px;
+  padding: 0.5rem;
   cursor: zoom-in;
 }
 .pdp-size-guide-image img {
   display: block;
-  width: 100%;
+  width: auto;
   max-width: 100%;
   height: auto;
-  max-height: none;
+  max-height: 480px;
   object-fit: contain;
-  border-radius: 16px;
+  border-radius: 8px;
 }
-.pdp-size-guide-text { margin: 1rem 0 0; color: #4e5866; }
+.pdp-size-guide-text { margin: 0.7rem 0 0; color: #4e5866; font-size: 0.92rem; }
+.pdp-variant-fixed { color: #4e5866; margin: 0.1rem 0 0; }
 
 .pdp-size-dialog {
   position: fixed;
@@ -698,9 +699,7 @@ body.nav-open { overflow: hidden; }
   .home-hero-copy { left: 1rem; right: 1rem; bottom: 4.5rem; }
   .catalog-filters-desktop { display: none; }
   .catalog-filters-toggle { display: inline-flex; }
-  .pdp-size-guide { margin-top: 2rem; padding-top: 1.5rem; }
-  .pdp-size-guide-heading h2 { font-size: 1.5rem; }
-  .pdp-size-guide-image, .pdp-size-guide-image img { border-radius: 8px; }
+  .pdp-size-guide-image img { max-height: 420px; }
   .product-buy { flex-direction: column; align-items: stretch; }
   .product-buy label, .product-buy-btn { width: 100%; }
   .site-header .site-nav { display: none; }
