@@ -27,6 +27,13 @@
             </p>
         </div>
 
+        @if($product->size_chart_image)
+            <div class="card border-0 shadow-sm p-4 mt-3">
+                <h2 class="h6">Guía de talles</h2>
+                <img src="{{ $product->sizeChartImageUrl() }}" alt="Guía de talles de {{ $product->name }}" style="display:block;width:100%;height:auto;object-fit:contain">
+            </div>
+        @endif
+
         @if($product->has_variants)
             <div class="card border-0 shadow-sm p-4 mt-3">
                 <h2 class="h6">Variantes</h2>

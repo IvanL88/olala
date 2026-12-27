@@ -96,12 +96,84 @@
         </div>
     </div>
 </div>
+
+@if($product->size_chart_image || $product->size_chart)
+    <section class="pdp-size-guide" id="product-size-guide" aria-labelledby="product-size-guide-title">
+        <div class="pdp-size-guide-heading">
+            <h2 id="product-size-guide-title">Guía de talles</h2>
+            @if($product->size_chart_image)
+                <a href="{{ $product->sizeChartImageUrl() }}" target="_blank" rel="noopener" class="pdp-size-guide-open">Ampliar imagen</a>
+            @endif
+        </div>
+        @if($product->size_chart_image)
+            <a href="{{ $product->sizeChartImageUrl() }}" target="_blank" rel="noopener" class="pdp-size-guide-open pdp-size-guide-image" aria-label="Ampliar guía de talles de {{ $product->name }}">
+                <img src="{{ $product->sizeChartImageUrl() }}" alt="Guía de talles de {{ $product->name }}" loading="lazy">
+            </a>
+        @endif
+        @if($product->size_chart)
+            <p class="pdp-size-guide-text">{!! nl2br(e($product->size_chart)) !!}</p>
+        @endif
+    </section>
+
+    @if($product->size_chart_image)
+        <dialog class="pdp-size-dialog" id="size-guide-dialog" aria-label="Guía de talles de {{ $product->name }}">
+            <div class="pdp-size-dialog-toolbar">
+                <strong>Guía de talles</strong>
+                <div>
+                    <button type="button" id="size-guide-zoom" aria-pressed="false">Acercar</button>
+                    <button type="button" id="size-guide-close">Cerrar</button>
+                </div>
+            </div>
+            <div class="pdp-size-dialog-content" id="size-guide-content">
+                <img src="{{ $product->sizeChartImageUrl() }}" alt="Guía de talles de {{ $product->name }}" loading="lazy">
+            </div>
+        </dialog>
+    @endif
+@endif
 @endsection
 
 @push('scripts')
 <script>
 (() => {
     const hero = document.getElementById('product-hero');
+    const sizeDialog = document.getElementById('size-guide-dialog');
+    if (sizeDialog && typeof sizeDialog.showModal === 'function') {
+        const zoom = document.getElementById('size-guide-zoom');
+        const content = document.getElementById('size-guide-content');
+        const image = content.querySelector('img');
+        let opener = null;
+
+        const setZoom = (zoomed) => {
+            sizeDialog.classList.toggle('is-zoomed', zoomed);
+            zoom.textContent = zoomed ? 'Ver completa' : 'Acercar';
+            zoom.setAttribute('aria-pressed', zoomed ? 'true' : 'false');
+            if (zoomed) {
+                const width = content.clientWidth * (content.clientWidth < 700 ? 2.5 : 2);
+                image.style.width = width + 'px';
+            } else {
+                image.style.width = '';
+            }
+            content.scrollTop = 0;
+            content.scrollLeft = 0;
+        };
+
+        document.querySelectorAll('.pdp-size-guide-open').forEach((link) => {
+            link.addEventListener('click', (event) => {
+                if (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+                event.preventDefault();
+                opener = link;
+                sizeDialog.showModal();
+                setZoom(false);
+            });
+        });
+        zoom.addEventListener('click', () => setZoom(!sizeDialog.classList.contains('is-zoomed')));
+        document.getElementById('size-guide-close').addEventListener('click', () => sizeDialog.close());
+        sizeDialog.addEventListener('click', (event) => {
+            if (event.target === sizeDialog) sizeDialog.close();
+        });
+        sizeDialog.addEventListener('close', () => opener?.focus());
+    }
+
     document.querySelectorAll('.pdp-thumb').forEach((button) => {
         button.addEventListener('click', () => {
             if (hero && button.dataset.image) hero.src = button.dataset.image;

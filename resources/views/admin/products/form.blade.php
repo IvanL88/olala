@@ -243,6 +243,19 @@
                     <label class="form-label">Cuidado</label>
                     <textarea name="care_instructions" class="form-control" rows="3">{{ old('care_instructions', $product->care_instructions ?? '') }}</textarea>
                 </div>
+                <div class="col-12">
+                    <label class="form-label" for="size-chart-image">Imagen de la guía de talles</label>
+                    <img id="size-chart-preview" @if($product?->size_chart_image) src="{{ $product->sizeChartImageUrl() }}" @else hidden @endif alt="Vista previa de la guía de talles" class="mb-2 rounded border bg-white" style="display:{{ $product?->size_chart_image ? 'block' : 'none' }};width:100%;height:auto;object-fit:contain">
+                    <input id="size-chart-image" type="file" name="size_chart_image" class="form-control" accept="image/jpeg,image/png,image/webp">
+                    <div class="form-text">Una imagen con todas las medidas de este producto. Se mostrará completa debajo de la información del producto. JPG, PNG o WebP, hasta 4 MB. Subí otra imagen para reemplazar la actual.</div>
+                    @error('size_chart_image')<div class="text-danger small">{{ $message }}</div>@enderror
+                    @if($product?->size_chart_image)
+                        <div class="form-check mt-2">
+                            <input class="form-check-input" type="checkbox" name="delete_size_chart_image" value="1" id="delete-size-chart-image" @checked(old('delete_size_chart_image'))>
+                            <label class="form-check-label" for="delete-size-chart-image">Eliminar guía de talles</label>
+                        </div>
+                    @endif
+                </div>
                 <div class="col-md-6">
                     <label class="form-label">Tabla de talles</label>
                     <textarea name="size_chart" class="form-control" rows="4">{{ old('size_chart', $product->size_chart ?? '') }}</textarea>
@@ -366,6 +379,36 @@ document.getElementById('photos')?.addEventListener('change', (event) => {
         box.appendChild(img);
     });
 });
+
+(() => {
+    const input = document.getElementById('size-chart-image');
+    const preview = document.getElementById('size-chart-preview');
+    const remove = document.getElementById('delete-size-chart-image');
+    const original = preview.getAttribute('src');
+    let objectUrl = null;
+
+    const render = () => {
+        if (objectUrl) URL.revokeObjectURL(objectUrl);
+        objectUrl = null;
+        const file = input.files[0];
+        if (file) objectUrl = URL.createObjectURL(file);
+        const src = objectUrl || (remove?.checked ? null : original);
+        if (src) preview.src = src;
+        else preview.removeAttribute('src');
+        preview.hidden = !src;
+        preview.style.display = src ? 'block' : 'none';
+    };
+
+    input.addEventListener('change', () => {
+        if (input.files[0] && remove) remove.checked = false;
+        render();
+    });
+    remove?.addEventListener('change', () => {
+        if (remove.checked) input.value = '';
+        render();
+    });
+    render();
+})();
 
 document.getElementById('add-variant')?.addEventListener('click', () => {
     const list = document.getElementById('variant-list');

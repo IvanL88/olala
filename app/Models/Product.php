@@ -17,7 +17,7 @@ class Product extends Model
     protected $fillable = [
         'category_id', 'name', 'slug', 'sku', 'description', 'short_description', 'brand',
         'transfer_price', 'list_price', 'is_published', 'is_featured', 'is_new', 'has_variants',
-        'material', 'care_instructions', 'size_chart', 'season', 'tags', 'buyer_notes',
+        'material', 'care_instructions', 'size_chart', 'size_chart_image', 'season', 'tags', 'buyer_notes',
         'weight_grams', 'height_cm', 'width_cm', 'length_cm',
     ];
 
@@ -31,6 +31,13 @@ class Product extends Model
             'is_new' => 'boolean',
             'has_variants' => 'boolean',
         ];
+    }
+
+    public function sizeChartImageUrl(): ?string
+    {
+        return $this->size_chart_image
+            ? \Illuminate\Support\Facades\Storage::disk('public')->url($this->size_chart_image)
+            : null;
     }
 
     public function extraCategories(): BelongsToMany

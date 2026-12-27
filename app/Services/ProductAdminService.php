@@ -11,6 +11,7 @@ use App\Models\ProductVariant;
 use App\Models\StockItem;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
@@ -28,7 +29,10 @@ class ProductAdminService
      */
     public function save(?Product $product, array $input, array $photos = [], array $variantImages = []): Product
     {
-        return DB::transaction(function () use ($product, $input, $photos, $variantImages) {
+        $guideFiles = ['created' => null, 'obsolete' => null];
+
+        try {
+            $saved = DB::transaction(function () use ($product, $input, $photos, $variantImages, &$guideFiles) {
             $creating = $product === null;
             $payload = [
                 'category_id' => $input['category_id'],
@@ -69,6 +73,8 @@ class ProductAdminService
                 $product->update($payload);
             }
 
+            $guideFiles = $this->syncSizeChartImage($product, $input);
+
             $this->syncExtraCategories($product, $input['extra_category_ids'] ?? []);
             $this->syncImages($product, $input, $photos);
             $this->syncVariants($product, $input['variants'] ?? [], $variantImages, $this->blank($input['stock_note'] ?? null));
@@ -79,7 +85,70 @@ class ProductAdminService
             }
 
             return $product->fresh();
-        });
+            });
+        } catch (\Throwable $e) {
+            if ($guideFiles['created']) {
+                Storage::disk('public')->delete($guideFiles['created']);
+            }
+            throw $e;
+        }
+
+        if ($guideFiles['obsolete']) {
+            $obsolete = $guideFiles['obsolete'];
+            DB::afterCommit(fn () => $this->deleteUnusedSizeChart($obsolete));
+        }
+
+        return $saved;
+    }
+
+    /** @return array{created: ?string, obsolete: ?string} */
+    private function syncSizeChartImage(Product $product, array $input): array
+    {
+        $previous = $product->size_chart_image;
+        $file = $input['size_chart_image'] ?? null;
+
+        if ($file instanceof UploadedFile) {
+            $extension = match ($file->getMimeType()) {
+                'image/png' => 'png',
+                'image/webp' => 'webp',
+                'image/jpeg' => 'jpg',
+                default => throw ValidationException::withMessages([
+                    'size_chart_image' => 'La guía de talles tiene que ser una imagen jpg, png o webp.',
+                ]),
+            };
+            $path = 'products/'.$product->id.'/size-chart-'.Str::uuid().'.'.$extension;
+            $content = file_get_contents($file->getRealPath());
+            if ($content === false || ! Storage::disk('public')->put($path, $content)) {
+                Storage::disk('public')->delete($path);
+                throw ValidationException::withMessages([
+                    'size_chart_image' => 'No se pudo guardar la guía de talles. Intentá nuevamente.',
+                ]);
+            }
+            $product->size_chart_image = $path;
+            try {
+                $product->save();
+            } catch (\Throwable $e) {
+                Storage::disk('public')->delete($path);
+                throw $e;
+            }
+
+            return ['created' => $path, 'obsolete' => $previous];
+        }
+
+        if ($previous && filter_var($input['delete_size_chart_image'] ?? false, FILTER_VALIDATE_BOOLEAN)) {
+            $product->update(['size_chart_image' => null]);
+
+            return ['created' => null, 'obsolete' => $previous];
+        }
+
+        return ['created' => null, 'obsolete' => null];
+    }
+
+    private function deleteUnusedSizeChart(string $path): void
+    {
+        if (! Product::withTrashed()->where('size_chart_image', $path)->exists()) {
+            Storage::disk('public')->delete($path);
+        }
     }
 
     public function duplicate(Product $source): Product
@@ -92,7 +161,19 @@ class ProductAdminService
             $copy->sku = $source->sku ? $this->uniqueSku($source->sku.'-COPIA') : null;
             $copy->is_published = false;
             $copy->is_featured = false;
+            $copy->size_chart_image = null;
             $copy->save();
+
+            if ($source->size_chart_image && Storage::disk('public')->exists($source->size_chart_image)) {
+                $extension = pathinfo($source->size_chart_image, PATHINFO_EXTENSION);
+                $guidePath = 'products/'.$copy->id.'/size-chart-'.Str::uuid().'.'.$extension;
+                if (! Storage::disk('public')->copy($source->size_chart_image, $guidePath)) {
+                    throw ValidationException::withMessages([
+                        'size_chart_image' => 'No se pudo copiar la guía de talles. Intentá nuevamente.',
+                    ]);
+                }
+                $copy->update(['size_chart_image' => $guidePath]);
+            }
             $copy->extraCategories()->sync($source->extraCategories->pluck('id')->all());
 
             $variantMap = [];
